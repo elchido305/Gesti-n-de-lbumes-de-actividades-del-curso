@@ -70,5 +70,3 @@ Para comprobar las fotos, desde el menú principal escribe **4 → 2 → 1**. La
 - `negocio/negocio_*.py` envía las solicitudes de cada recurso con requests. `negocio/respuestas.py` controla el código HTTP y procesa el JSON.
 - `presentación/menu_api.py` conecta el menú principal con los seis submenús. Cada módulo `presentacion_*.py` recoge los datos específicos del grupo y muestra los resultados. Las utilidades compartidas de entrada y tablas se encuentran en `presentación/ayudas.py`.
 - Los archivos `__init__.py` permiten importar las funciones de los paquetes.
-
-La estructura toma como referencia el [ejemplo de clase](https://github.com/baileytorch/IEC_N2_C1_API).
