@@ -2,20 +2,7 @@
 
 import requests
 from auxiliares.urls import albums_url
-
-
-def procesar_respuesta(respuesta):
-    # GET puede devolver 200 y POST puede devolver 201. Ambos son éxitos.
-    if not 200 <= respuesta.status_code < 300:
-        raise ValueError(f"Error HTTP {respuesta.status_code}. Revisa la solicitud.")
-
-    print(f"HTTP {respuesta.status_code}")
-    if not respuesta.content.strip():
-        return None
-    try:
-        return respuesta.json()
-    except ValueError:
-        raise ValueError("La respuesta no contiene JSON válido.") from None
+from .respuestas import procesar_respuesta
 
 
 def get_albums():
