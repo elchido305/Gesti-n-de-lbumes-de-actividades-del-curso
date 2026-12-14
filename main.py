@@ -1,0 +1,7 @@
+"""Punto de entrada de la aplicación."""
+
+from presentación import menu_principal
+
+
+if __name__ == "__main__":
+    menu_principal()
