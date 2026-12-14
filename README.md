@@ -53,7 +53,7 @@ En cada grupo prueba también las opciones 1, 2, 4 y 5. Usa el ID 1 para consult
 | albums | 1 → Feria tecnológica |
 | photos | 1 → Feria → https://example.org/foto.jpg → https://example.org/mini.jpg |
 | todos | 1 → Preparar la sala → n |
-| users | Nombre Prueba → ejemplo → ejemplo@example.org → Calle Uno → Dpto 1 → Santiago → 00000 → -33.2 → -70.1 → 123 → example.org → Empresa de prueba → Aprendemos → Educación |
+| users | Nombre Prueba → ejemplo → ejemplo@example.org → Calle Uno → Dpto 1 → Santiago → 00000 → -33.2 → -70.1 → +56 9 1234 5678 → example.org → Empresa de prueba → Aprendemos → Educación |
 
 Para comprobar las fotos, desde el menú principal escribe **4 → 2 → 1**. La tabla muestra el ID de la foto, el álbum, el título, la URL y la miniatura. En tareas, la respuesta `n` se envía como el booleano `false`. En usuarios, `address` incluye `geo`, y `company` es otro objeto.
 
