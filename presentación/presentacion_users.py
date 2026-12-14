@@ -1,5 +1,9 @@
 """Entrada de datos y resultados de users."""
 
+import re
+from decimal import Decimal
+from urllib.parse import urlsplit
+
 from negocio import (
     get_users, get_user_by_id, post_users, update_user, delete_user,
 )
@@ -19,6 +23,68 @@ COLUMNAS = {
 }
 
 
+def pedir_coordenada(campo, limite):
+    """Acepta decimales con punto o coma. Conserva el formato de texto de la API."""
+    while True:
+        texto = pedir_texto(campo).replace(",", ".")
+        if re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)", texto):
+            numero = Decimal(texto)
+            if -limite <= numero <= limite:
+                return texto
+        print(f"{campo} debe ser un número entre {-limite} y {limite}.")
+
+
+def pedir_telefono():
+    """Admite un prefijo internacional, separadores y un anexo opcional."""
+    while True:
+        telefono = pedir_texto("Teléfono")
+        # El anexo, por ejemplo x123, no cuenta como parte del número principal.
+        numero = re.sub(r" *(?:x|ext\.?) *[0-9]{1,6}$", "", telefono, flags=re.I)
+        digitos = re.sub(r"[^0-9]", "", numero)
+
+        # Prefijo opcional, código de área opcional y grupos de dígitos.
+        patron = (
+            r"\+?(?:[0-9]{1,3}[ .-]?)?"
+            r"(?:\([0-9]{1,5}\)[ .-]?)?"
+            r"[0-9]+(?:[ .-][0-9]+)*"
+        )
+        if 7 <= len(digitos) <= 15 and re.fullmatch(patron, numero):
+            return telefono
+        print("Usa de 7 a 15 dígitos. Ejemplo: +56 9 1234 5678.")
+
+
+def pedir_sitio_web():
+    """Verifica el formato del dominio sin visitar el sitio."""
+    # Cada parte del dominio puede incluir guiones internos, como mi-curso.cl.
+    etiqueta = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+    patron = rf"(?:{etiqueta}\.)+[a-z]{{2,63}}"
+
+    while True:
+        sitio = pedir_texto("Sitio web")
+        # JSONPlaceholder también usa dominios sin https://.
+        direccion = sitio if "://" in sitio else "https://" + sitio
+        try:
+            partes = urlsplit(direccion)
+            dominio = (partes.hostname or "").encode("idna").decode("ascii")
+            puerto = partes.port
+        except ValueError:
+            print("Revisa el dominio y el puerto del sitio web.")
+            continue
+
+        if (
+            partes.scheme in ("http", "https")
+            and partes.username is None
+            and not partes.netloc.endswith(":")
+            and puerto != 0
+            and len(dominio) <= 253
+            and re.fullmatch(patron, dominio)
+            and not any(c.isspace() for c in sitio)
+            and "\\" not in sitio
+        ):
+            return sitio
+        print("Escribe un dominio como ejemplo.cl o una URL como https://ejemplo.cl.")
+
+
 def _solicitar_datos():
     nombre = pedir_texto("Nombre completo")
     usuario = pedir_texto("Nombre de usuario")
@@ -31,12 +97,12 @@ def _solicitar_datos():
         "city": pedir_texto("Ciudad"),
         "zipcode": pedir_texto("Código postal"),
         "geo": {
-            "lat": pedir_texto("Latitud"),
-            "lng": pedir_texto("Longitud"),
+            "lat": pedir_coordenada("Latitud", 90),
+            "lng": pedir_coordenada("Longitud", 180),
         },
     }
-    telefono = pedir_texto("Teléfono")
-    sitio = pedir_texto("Sitio web")
+    telefono = pedir_telefono()
+    sitio = pedir_sitio_web()
 
     print("Empresa")
     empresa = {
